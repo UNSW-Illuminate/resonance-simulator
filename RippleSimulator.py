@@ -13,6 +13,10 @@
 # sim.start_loop()
 
 import numpy as np
+import time
+import matplotlib.pyplot as plt
+
+
 
 class RippleSimulator:
 
@@ -48,7 +52,14 @@ class RippleSimulator:
         """
         prints out the array in a way that you can see all the values in it in a grid
         """
-        pass
+
+
+
+        self.img.set_data(self.grid)
+
+        self.fig.canvas.draw()
+        self.fig.canvas.flush_events()
+
 
     def start_loop(self):
         """
@@ -58,4 +69,17 @@ class RippleSimulator:
             render_terminal()
             time.sleep(self.tick_delay)
         """
-        pass
+        self.fig, self.ax = plt.subplots()
+        self.img = self.ax.imshow(self.grid, cmap='viridis')
+        self.fig.colorbar(self.img, ax=self.ax)
+
+        plt.ion()
+        plt.show(block=False)
+        while True:
+            self.update_physics()
+            self.render_terminal()
+            time.sleep(self.tick_delay)
+
+
+r = RippleSimulator(5, 1, 1, 2)
+r.start_loop()
