@@ -34,6 +34,7 @@ class RippleSimulator:
         
         self.grid = np.zeros((size, size))
         self.prev_grid = np.zeros((size, size))
+        self.value_range = 9
         
     def trigger_led(self, row, col):
         """
@@ -46,19 +47,35 @@ class RippleSimulator:
         The core logic of the whole script
         updates the numpy array
         """
-        pass
+
+
+    def render_terminal_values(self):
+        """
+        prints to terminal the actual values in the array
+        """
+        print("\033[H\033[J", end="")
+
+        for row in self.grid:
+            print("|".join(f"{value:5.2f}" for value in row))
 
     def render_terminal(self):
         """
-        prints out the array in a way that you can see all the values in it in a grid
+        prints out the array in a way that you can see all the values in it in a grid (visualised using shades of red)
         """
+        print("\033[H\033[J", end="")
+        for row in self.grid:
+            line = ""
+            for value in row:
+                color_escape = self.value_to_color(value)
+                line += f"{color_escape}  \033[0m"
+            print(line)
+    
+    def value_to_color(self, value):
+        normalized = value / self.value_range
+        # currently will convert into a colour in the red range
+        intensity = int(5 + normalized * 250)
 
-
-
-        self.img.set_data(self.grid)
-
-        self.fig.canvas.draw()
-        self.fig.canvas.flush_events()
+        return f"\033[48;2;{intensity};0;0m"
 
 
     def start_loop(self):
@@ -69,17 +86,13 @@ class RippleSimulator:
             render_terminal()
             time.sleep(self.tick_delay)
         """
-        self.fig, self.ax = plt.subplots()
-        self.img = self.ax.imshow(self.grid, cmap='viridis')
-        self.fig.colorbar(self.img, ax=self.ax)
 
-        plt.ion()
-        plt.show(block=False)
         while True:
             self.update_physics()
             self.render_terminal()
+            #self.render_terminal_values()
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(5, 1, 1, 2)
+r = RippleSimulator(10, 1, 1, 2)
 r.start_loop()
