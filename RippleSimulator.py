@@ -17,9 +17,9 @@ import time
 import matplotlib.pyplot as plt
 
 
+LOG_FILE = "log.txt"
 
 class RippleSimulator:
-
     def __init__(self, size, thickness, tick_delay, max_radius):
         """
         size: the dimesions of the array that we will use
@@ -36,18 +36,42 @@ class RippleSimulator:
         self.prev_grid = np.zeros((size, size))
         self.value_range = 9
         
-    def trigger_led(self, row, col):
+        # ensures file is refreshed so old squares don't get triggered
+        open(LOG_FILE, 'w').close()
+        self.log = open(LOG_FILE, 'r')
+
+    def trigger_led(self):
         """
         takes in the cell location of the origin of the ripple and stores it
         """
-        pass
+        content = self.log.readline()
+        if content == '':
+            return
 
+        pair = content.strip().split(",")
+        if len(pair) != 2:
+            return
+        
+        # make sure valid int
+        try:
+            row = int(pair[0])
+            col = int(pair[1])
+        except ValueError:
+            return
+
+        # within size of n by n square
+        if not (0 <= row < self.size and 0 <= col < self.size):
+            return
+
+        # currently just set the value to the max value (update physics should decrease)
+        self.grid[row][col] = self.value_range
+
+ 
     def update_physics(self):
         """
         The core logic of the whole script
         updates the numpy array
         """
-
 
     def render_terminal_values(self):
         """
@@ -88,11 +112,12 @@ class RippleSimulator:
         """
 
         while True:
+            self.trigger_led()
             self.update_physics()
             self.render_terminal()
             #self.render_terminal_values()
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(10, 1, 1, 2)
+r = RippleSimulator(5, 1, 1, 2)
 r.start_loop()
