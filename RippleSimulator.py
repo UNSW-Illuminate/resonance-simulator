@@ -44,6 +44,10 @@ class Map:
             row = entry["row"]
             col = entry["col"]
             self.addNode(row, col, radius=radius)
+    
+    def saveJSON(self):
+        # outputs the current saved nodes as a json file
+        pass
 
     # create and add the node to the map, somehow connecting it to the neighbours (this is i am not too sure how to calculate)
     # potentially could calculate closest distance neighbours - based on the row col values? fi they exist up to a certain radius
@@ -106,7 +110,7 @@ class RippleSimulator:
         #self.grid = np.zeros((size, size))
         #self.prev_grid = np.zeros((size, size))
         self.map = Map()
-        self.map.readJSON(MAP_FILE, radius=2)
+        self.map.readJSON(MAP_FILE, radius=max_radius)
         self.value_range = 9
         
         # ensures file is refreshed so old squares don't get triggered
@@ -149,6 +153,27 @@ class RippleSimulator:
         The core logic of the whole script
         updates the numpy array
         """
+        next_brightness = {}
+
+        for node_id, node in self.map._nodes.items():
+            current = node._brightness
+
+            # decay at this node
+            decayed = max(0, current - 2)
+            next_brightness[node_id] = max(next_brightness.get(node_id, 0), decayed)
+
+            # spread to neighbours
+            spread_value = current - 2
+            if spread_value > 0:
+                for neighbour_id in node._neighbours:
+                    next_brightness[neighbour_id] = max(
+                        next_brightness.get(neighbour_id, 0),
+                        spread_value
+                    )
+
+        # write back
+        for node_id, node in self.map._nodes.items():
+            node._brightness = next_brightness.get(node_id, 0)
 
     def render_terminal_values(self):
         """
@@ -212,5 +237,5 @@ class RippleSimulator:
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(5, 1, 1, 2)
+r = RippleSimulator(5, 1, 1, 5)
 r.start_loop()
