@@ -36,14 +36,14 @@ class Map:
 
     # read from filename the setup map of nodes
     # this can use the addNode function to add and connect nodes
-    def readJSON(self, filename, radius=None):
+    def readJSON(self, filename):
         with open(filename, "r") as f:
             data = json.load(f)
 
         for entry in data["nodes"]:
             row = entry["row"]
             col = entry["col"]
-            self.addNode(row, col, radius=radius)
+            self.addNode(row, col)
     
     def saveJSON(self):
         # outputs the current saved nodes as a json file
@@ -52,7 +52,7 @@ class Map:
     # create and add the node to the map, somehow connecting it to the neighbours (this is i am not too sure how to calculate)
     # potentially could calculate closest distance neighbours - based on the row col values? fi they exist up to a certain radius
     # each node object is then saved to a dict for easy access using an id which is based on a unique combination of the row and col
-    def addNode(self, row, col, radius=None):
+    def addNode(self, row, col):
         node_id = (row, col)
 
         if node_id in self._nodes:
@@ -61,7 +61,14 @@ class Map:
         new_node = Node(row, col)
         self._nodes[node_id] = new_node
 
-        if radius is not None:
+        if len(self._nodes) < 2:
+            return
+
+        found = False
+        radius = 1
+        
+        while not found:
+            # we check all the nodes in the current radius (starting at the minimum of 1)
             for other_id, other_node in self._nodes.items():
                 if other_id == node_id:
                     continue
@@ -70,6 +77,10 @@ class Map:
                 if dist <= radius:
                     new_node._neighbours.add(other_id)
                     other_node._neighbours.add(node_id)
+                    found = True
+            
+            if not found:
+                radius += 1
 
     def removeNode(self, row, col):
         node_id = (row, col)
@@ -110,7 +121,7 @@ class RippleSimulator:
         #self.grid = np.zeros((size, size))
         #self.prev_grid = np.zeros((size, size))
         self.map = Map()
-        self.map.readJSON(MAP_FILE, radius=max_radius)
+        self.map.readJSON(MAP_FILE)
         self.value_range = 9
         
         # ensures file is refreshed so old squares don't get triggered
@@ -237,5 +248,5 @@ class RippleSimulator:
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(5, 1, 1, 5)
+r = RippleSimulator(30, 1, 1, 1)
 r.start_loop()
