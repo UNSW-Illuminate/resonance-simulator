@@ -1,3 +1,4 @@
+import SceneSelection from './components/SceneSelection.tsx'
 import './App.css'
 
 function App() {
@@ -8,6 +9,7 @@ function App() {
 
         </main>
         <aside>
+          <SceneSelection/>
         </aside>
       </div>
     </>
