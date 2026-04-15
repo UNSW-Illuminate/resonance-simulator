@@ -123,6 +123,10 @@ class RippleSimulator:
         self.map = Map()
         self.map.readJSON(MAP_FILE)
         self.value_range = 9
+        self.active_ripples = []
+
+        self.wavelength = 4.0
+        self.wave_speed = 1.0
         
         # ensures file is refreshed so old squares don't get triggered
         open(LOG_FILE, 'w').close()
@@ -156,36 +160,44 @@ class RippleSimulator:
             return
         
 
-        node._brightness = self.value_range
+        # node._brightness = self.value_range
+        self.active_ripples.append({
+            "source": (row, col),
+            "age": 0.0
+        })
 
  
     def update_physics(self):
-        """
-        The core logic of the whole script
-        updates the numpy array
-        """
-        next_brightness = {}
+        for node in self.map._nodes.values():
+            node._brightness = 0
 
-        for node_id, node in self.map._nodes.items():
-            current = node._brightness
+        still_active = []
 
-            # decay at this node
-            decayed = max(0, current - 2)
-            next_brightness[node_id] = max(next_brightness.get(node_id, 0), decayed)
+        for ripple in self.active_ripples:
+            source_row, source_col = ripple["source"]
+            age = ripple["age"]
+            wave_front = age * self.wave_speed
 
-            # spread to neighbours
-            spread_value = current - 2
-            if spread_value > 0:
-                for neighbour_id in node._neighbours:
-                    next_brightness[neighbour_id] = max(
-                        next_brightness.get(neighbour_id, 0),
-                        spread_value
-                    )
+            if wave_front <= self.max_radius:
+                still_active.append(ripple)
 
-        # write back
-        for node_id, node in self.map._nodes.items():
-            node._brightness = next_brightness.get(node_id, 0)
+            for node in self.map._nodes.values():
+                dist = math.dist((source_row, source_col), (node._row, node._col))
 
+                if dist > self.max_radius:
+                    continue
+
+                offset = dist - wave_front
+
+                envelope = max(0.2, 1 - abs(offset) / self.thickness)
+                if envelope > 0.2:
+                    phase = 2 * math.pi * offset / self.wavelength
+                    brightness = envelope * ((math.sin(phase) + 1) / 2) * self.value_range
+                    node._brightness = max(node._brightness, int(round(brightness)))
+
+            ripple["age"] += 1
+
+        self.active_ripples = still_active
     def render_terminal_values(self):
         """
         prints to terminal the actual values in the array
@@ -248,5 +260,5 @@ class RippleSimulator:
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(30, 1, 1, 1)
+r = RippleSimulator(30, 4, 0.4, 8)
 r.start_loop()
