@@ -25,6 +25,21 @@ const ColourSelector = () => {
           setShadeColour((prev) => ({ ...prev, ...newShade }));
         }}
       />
+
+      <div className="pt-2" />
+
+      <div className="flex flex-col items-start gap-2 pl-2">
+        <div className="flex items-center justify-start gap-3">
+          <div className="w-6 h-6 rounded-full bg-pink-500" />
+          <p className='font-xs'>Active Colour</p>
+        </div>
+
+        <div className="flex items-center justify-start gap-3">
+          <div className="w-6 h-6 rounded-full bg-yellow-100" />
+          <p className='font-xs'>Secondary Colour</p>
+        </div>
+      </div>
+
     </>
   )
 }
