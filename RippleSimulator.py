@@ -129,10 +129,10 @@ class RippleSimulator:
         self.wave_speed = 1.0
 
         # this time period (in seconds) ensures we don't retrigger the same square (row, col) within this duration
-        self.backoff_duration = 5.0
+        self.backoff_duration = 4.0
 
         # define the number of bands emitted from one source when it is triggered once
-        self.num_bands = 2
+        self.num_bands = 3
         
         # ensures file is refreshed so old squares don't get triggered
         open(LOG_FILE, 'w').close()
@@ -165,11 +165,11 @@ class RippleSimulator:
         if node is None:
             return
 
-        curTime = time.time()
+        #curTime = time.time()
 
         for ripple in self.active_ripples:
-            # if at least one previous ripple at this location has been activatd less than backoff_duration ago, we skip this trigger
-            if ripple["source"] == (row, col) and curTime - ripple["start"] < self.backoff_duration:
+            # if at least one previous ripple at this location has been activated less than backoff_duration ago, we skip this trigger
+            if ripple["source"] == (row, col) and (time.time() - ripple["start"]) < self.backoff_duration:
                 return
         
 
@@ -288,5 +288,5 @@ class RippleSimulator:
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(30, 4, 0.2, 15)
+r = RippleSimulator(30, 5, 0.2, 20)
 r.start_loop()
