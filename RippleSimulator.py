@@ -117,6 +117,7 @@ class RippleSimulator:
         self.thickness = thickness
         self.tick_delay = tick_delay
         self.max_radius = max_radius
+        self.band_space = None
         
         #self.grid = np.zeros((size, size))
         #self.prev_grid = np.zeros((size, size))
@@ -125,7 +126,7 @@ class RippleSimulator:
         self.value_range = 9
         self.active_ripples = []
 
-        self.wavelength = 4.0
+        self.wavelength = self.thickness * 2
         self.wave_speed = 1.0
 
         # this time period (in seconds) ensures we don't retrigger the same square (row, col) within this duration
@@ -193,7 +194,9 @@ class RippleSimulator:
             wave_front = age * self.wave_speed
 
             num_bands_started = self.num_bands - num_bands_remaining
-            if wave_front > self.thickness * num_bands_started and num_bands_remaining > 0:
+            buffer = 1.5
+            # if self.band_space is none, we default to keeping the void the exact distance of the self.thickness variable
+            if num_bands_remaining > 0 and ((self.band_space and wave_front > self.band_space * num_bands_started * buffer) or (not self.band_space and wave_front > self.thickness * num_bands_started * buffer)):
                 # append new secondary wave (but we don't want extra bands from the secondary waves)
                 still_active.append(
                     {
@@ -217,8 +220,8 @@ class RippleSimulator:
 
                 offset = dist - wave_front
 
-                envelope = max(0.2, 1 - abs(offset) / self.thickness)
-                if envelope > 0.2:
+                envelope = max(0, 1 - abs(offset) / self.thickness)
+                if envelope > 0:
                     phase = 2 * math.pi * offset / self.wavelength
                     brightness = envelope * ((math.sin(phase) + 1) / 2) * self.value_range
                     node._brightness = max(node._brightness, int(round(brightness)))
@@ -288,5 +291,5 @@ class RippleSimulator:
             time.sleep(self.tick_delay)
 
 
-r = RippleSimulator(30, 5, 0.2, 20)
+r = RippleSimulator(30, 5, 0.1, 20)
 r.start_loop()
