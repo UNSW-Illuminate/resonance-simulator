@@ -7,38 +7,35 @@ from Graph import Map
 
 
 LOG_FILE = "log.txt"
-MAP_FILE = "map.json"
+MAP_FILE = "map1.json"
 
 
 class RippleSimulator:
-    def __init__(self, size, thickness, tick_delay, max_radius):
+    def __init__(self, thickness, tick_delay, max_radius, bands, speed):
         """
         size: the dimesions of the array that we will use
         thickness: thickness of each wave in the ripple
         tick_delay: amount of delay for one tick to pass (then we can make the simulation slow or fast)
         max_radius: maximum radius that the ripple will go to (if bigger than the array then it has no effect)
         """
-        #self.size = size
         self.thickness = thickness
         self.tick_delay = tick_delay
         self.max_radius = max_radius
         self.band_space = None
         
-        #self.grid = np.zeros((size, size))
-        #self.prev_grid = np.zeros((size, size))
         self.map = Map()
         self.map.readJSON(MAP_FILE)
         self.value_range = 9
         self.active_ripples = []
 
         self.wavelength = self.thickness * 2
-        self.wave_speed = 1.0
+        self.wave_speed = speed
 
         # this time period (in seconds) ensures we don't retrigger the same square (row, col) within this duration
         self.backoff_duration = 4.0
 
         # define the number of bands emitted from one source when it is triggered once
-        self.num_bands = 3
+        self.num_bands = bands
         
         # ensures file is refreshed so old squares don't get triggered
         open(LOG_FILE, 'w').close()
@@ -192,9 +189,8 @@ class RippleSimulator:
             self.trigger_led()
             self.update_physics()
             self.render_terminal()
-            #self.render_terminal_values()
             time.sleep(self.tick_delay)
 
-
-r = RippleSimulator(30, 5, 0.1, 20)
+# thickness, tick_delay, max_radius, bands, speed
+r = RippleSimulator(5, 0.1, 20, 2, 1)
 r.start_loop()
