@@ -191,6 +191,9 @@ class RippleSimulator:
             self.render_terminal()
             time.sleep(self.tick_delay)
 
-# thickness, tick_delay, max_radius, bands, speed
-r = RippleSimulator(5, 0.1, 20, 2, 1)
-r.start_loop()
+
+
+if __name__ == "__main__":
+    # thickness, tick_delay, max_radius, bands, speed
+    r = RippleSimulator(5, 0.1, 20, 2, 1)
+    r.start_loop()
