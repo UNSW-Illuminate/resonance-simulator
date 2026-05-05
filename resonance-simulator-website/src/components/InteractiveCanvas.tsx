@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 // --- Constants ---
-const GRID_SIZE = 50;
+const GRID_SIZE = 100;
 const allCells = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => ({
   row: Math.floor(i / GRID_SIZE),
   col: i % GRID_SIZE
@@ -281,8 +281,14 @@ export default function App() {
               style={{
                 display: 'grid',
                 // Explicit 100x100 grid mapping to 24px fixed size cells.
-                gridTemplateColumns: `repeat(${GRID_SIZE}, 15px)`,
-                gridTemplateRows: `repeat(${GRID_SIZE}, 15px)`
+                gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
+                gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
+                
+                // This ensures the grid is always a square that fits the space
+                width: '90vmin',
+                height: '90vmin',
+                maxWidth: '100%', // Adjust 150px based on your header height
+                maxHeight: '100%'
               }}
             >
               {allCells.map(({ row, col }) => {
