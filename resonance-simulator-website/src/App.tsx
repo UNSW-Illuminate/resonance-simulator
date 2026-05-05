@@ -6,18 +6,22 @@ import InteractiveCanvas from './components/InteractiveCanvas.tsx'
 
 function App() {
   return (
-    <>
-      <div className="flex h-screen w-full bg-white justify-between pl-10 pr-10 pt-10">
-        <main>
+    <div className="flex flex-col h-screen w-screen overflow-hidden">
+
+      <div className="flex flex-1 overflow-hidden">
+        
+        <aside className="w-85 bg-white flex-shrink-0 p-4">
           <Header />
-          <p className='text-2xl'>Installation Grid</p>
-          <InteractiveCanvas />
-        </main>
-        <aside>
           <SceneSelection/>
         </aside>
+
+        <main className="flex-1 relative flex items-center justify-center p-4">
+          <div>
+            <InteractiveCanvas />
+          </div>
+        </main>
       </div>
-    </>
+    </div>
   )
 }
 
