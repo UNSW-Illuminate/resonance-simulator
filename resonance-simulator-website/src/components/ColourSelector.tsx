@@ -7,6 +7,7 @@ const ColourSelector = () => {
 
   return (
     <>
+    <div className="flex flex-col items-start gap-2 pl-10">
       <Wheel
         color={wheelColour}
         onChange={(color) => {
@@ -15,6 +16,7 @@ const ColourSelector = () => {
           setShadeColour(newColor);
         }}
       />
+      </div>
 
       <div className="pt-5" />
 

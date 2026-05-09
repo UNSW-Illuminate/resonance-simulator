@@ -6,13 +6,11 @@ import {
   Eraser, 
   Upload, 
   Download, 
-  Info,
-  Map as MapIcon,
   Trash
 } from 'lucide-react';
 
 // --- Constants ---
-const GRID_SIZE = 50;
+const GRID_SIZE = 100;
 const allCells = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => ({
   row: Math.floor(i / GRID_SIZE),
   col: i % GRID_SIZE
@@ -21,7 +19,16 @@ const allCells = Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => ({
 // --- Optimized Cell Component ---
 // We use React.memo so we only re-render the single cell that was clicked or modified,
 // completely bypassing the other 9,999 cells for maximum performance.
-const Cell = React.memo(({ row, col, type, isFlashing, onClick }) => {
+
+interface CellProps {
+  row: number;
+  col: number;
+  type: string | undefined;
+  isFlashing: boolean;
+  onClick: (row: number, col: number) => void;
+}
+
+const Cell = React.memo(({ row, col, type, isFlashing, onClick }: CellProps) => {
   return (
     <div
       className="border-b border-r border-slate-200 bg-slate-50 flex items-center justify-center relative hover:bg-blue-50 transition-colors"
@@ -51,15 +58,16 @@ const Cell = React.memo(({ row, col, type, isFlashing, onClick }) => {
 
 // --- Main Application ---
 export default function App() {
+  type EntityMap = { [key: string]: string };
   const [isMounted, setIsMounted] = useState(false);
-  const [entities, setEntities] = useState({});
+  const [entities, setEntities] = useState<EntityMap>({});
   const [flashing, setFlashing] = useState(new Set());
   const [selectedTool, setSelectedTool] = useState('interact'); // 'interact', 'reed', 'bush', 'erase'
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Refs needed inside stable callbacks to avoid massive re-renders
   const selectedToolRef = useRef(selectedTool);
-  const entitiesRef = useRef(entities);
+  const entitiesRef = useRef<EntityMap>({});
 
   // Sync refs to state
   useEffect(() => { selectedToolRef.current = selectedTool; }, [selectedTool]);
@@ -72,7 +80,7 @@ export default function App() {
   }, []);
 
   // Flash a specific reed cell for 1 second
-  const triggerFlash = useCallback((key) => {
+  const triggerFlash = useCallback((key: any) => {
     setFlashing(prev => {
       const next = new Set(prev);
       next.add(key);
@@ -89,7 +97,7 @@ export default function App() {
   }, []);
 
   // Stable click handler passed to all cells
-  const handleCellClick = useCallback((row, col) => {
+  const handleCellClick = useCallback((row: number, col: number) => {
     const tool = selectedToolRef.current;
     const key = `${row},${col}`;
     const currentType = entitiesRef.current[key];
@@ -107,34 +115,7 @@ export default function App() {
         });
       }
     } else {
-      // PLACING REED OR BUSH
-      
-      // 1. Edge Constraint
-      if (row === 0 || row === GRID_SIZE - 1 || col === 0 || col === GRID_SIZE - 1) {
-        setErrorMessage("Cannot place shapes on the grid edge.");
-        return;
-      }
-
-      // 2. Adjacency Check
-      // Check 8 neighbors (up, down, left, right, and diagonals)
-      const neighbors = [
-        [-1, -1], [-1, 0], [-1, 1],
-        [0, -1],           [0, 1],
-        [1, -1],  [1, 0],  [1, 1]
-      ];
-
-      const hasAdjacent = neighbors.some(([dr, dc]) => {
-        const nr = row + dr;
-        const nc = col + dc;
-        return entitiesRef.current[`${nr},${nc}`];
-      });
-
-      if (hasAdjacent) {
-        setErrorMessage("Shapes cannot be adjacent to one another.");
-        return;
-      }
-
-      // 3. Overlap Check (Directly on cell)
+      // Overlap Check (Directly on cell)
       if (currentType) return;
 
       setEntities(prev => ({
@@ -149,21 +130,23 @@ export default function App() {
   }
 
   // Handle uploading JSON map format
-  const handleUpload = (e) => {
+  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target || !e.target.files) return;
     const file = e.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (evt) => {
       try {
-        const data = JSON.parse(evt.target.result);
-        const newEntities = {};
+        if (!evt.target || !evt.target.result) return;
+        const data = JSON.parse(evt.target.result as string);
+        const newEntities: EntityMap = {};
         
         if (data.bushes && Array.isArray(data.bushes)) {
-          data.bushes.forEach(b => newEntities[`${b.row},${b.col}`] = 'bush');
+          data.bushes.forEach((b: { row: number; col: number }) => newEntities[`${b.row},${b.col}`] = 'bush');
         }
         if (data.reeds && Array.isArray(data.reeds)) {
-          data.reeds.forEach(r => newEntities[`${r.row},${r.col}`] = 'reed');
+          data.reeds.forEach((r: { row: number; col: number }) => newEntities[`${r.row},${r.col}`] = 'reed');
         }
         
         setEntities(newEntities);
@@ -175,12 +158,15 @@ export default function App() {
     reader.readAsText(file);
     
     // Reset input so the same file can be selected again
-    e.target.value = null;
+    e.target.value = "";
   };
+
+  interface Coord { row: number; col: number; }
 
   // Handle downloading current entities to JSON map format
   const handleDownload = () => {
-    const data = { bushes: [], reeds: [] };
+
+    const data: { bushes: Coord[], reeds: Coord[] } = { bushes: [], reeds: [] };
     
     Object.entries(entities).forEach(([key, type]) => {
       const [row, col] = key.split(',').map(Number);
@@ -197,7 +183,7 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
-  const ToolButton = ({ icon, id }) => {
+  const ToolButton = ({ icon, id }: { icon: React.ReactNode; id: string }) => {
     const active = selectedTool === id;
     return (
       <button
@@ -281,8 +267,14 @@ export default function App() {
               style={{
                 display: 'grid',
                 // Explicit 100x100 grid mapping to 24px fixed size cells.
-                gridTemplateColumns: `repeat(${GRID_SIZE}, 15px)`,
-                gridTemplateRows: `repeat(${GRID_SIZE}, 15px)`
+                gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
+                gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
+                
+                // This ensures the grid is always a square that fits the space
+                width: '90vmin',
+                height: '90vmin',
+                maxWidth: '100%', // Adjust 150px based on your header height
+                maxHeight: '100%'
               }}
             >
               {allCells.map(({ row, col }) => {
