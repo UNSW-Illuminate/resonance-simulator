@@ -1,4 +1,4 @@
-import { MapManager, GridNode } from './MapManager';
+import { MapManager, GridNode } from './graph.ts';
 
 interface Ripple {
   source: { row: number; col: number };
@@ -9,7 +9,7 @@ interface Ripple {
 
 class RippleSimulator {
   private thickness: number;
-  private tickDelay: number;
+  // private tickDelay: number;
   private maxRadius: number;
   private numBands: number;
   private waveSpeed: number;
@@ -23,14 +23,14 @@ class RippleSimulator {
   constructor(
     map: MapManager,
     thickness: number,
-    tickDelay: number,
+    // tickDelay: number,
     maxRadius: number,
     bands: number,
     speed: number
   ) {
     this.map = map;
     this.thickness = thickness;
-    this.tickDelay = tickDelay;
+    // this.tickDelay = tickDelay;
     this.maxRadius = maxRadius;
     this.numBands = bands;
     this.waveSpeed = speed;

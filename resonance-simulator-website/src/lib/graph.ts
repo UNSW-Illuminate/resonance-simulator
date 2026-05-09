@@ -84,6 +84,10 @@ class MapManager {
     this.nodes.delete(nodeId);
   }
 
+  public clear(): void {
+    this.nodes.clear();
+  }
+
   public getNode(row: number, col: number): GridNode | undefined {
     return this.nodes.get(this.generateId(row, col));
   }
@@ -103,3 +107,6 @@ class MapManager {
     });
   }
 }
+
+export {MapManager};
+export {GridNode};
