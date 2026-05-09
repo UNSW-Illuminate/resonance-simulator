@@ -1,5 +1,5 @@
 import ColourSelector from './ColourSelector.tsx'
-import { Separator } from "@/components/ui/separator"
+// import { Separator } from "@/components/ui/separator"
 import SceneItem from "./SceneItem.tsx"
 
 function SceneSelection() {

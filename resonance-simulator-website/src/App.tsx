@@ -10,7 +10,7 @@ function App() {
 
       <div className="flex flex-1 overflow-hidden">
         
-        <aside className="w-85 bg-white flex-shrink-0 p-4">
+        <aside className="w-80 bg-white flex-shrink-0 p-4">
           <Header />
           <SceneSelection/>
         </aside>
