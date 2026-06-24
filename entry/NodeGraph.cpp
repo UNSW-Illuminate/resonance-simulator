@@ -4,10 +4,14 @@
 NodeGraph::NodeGraph() : nodeCount(0) {}
 
 bool NodeGraph::addNode(int16_t row, int16_t col) {
-  return addNode(row, col, nodeCount);
+  return addNode(row, col, nodeCount, false);
 }
 
-bool NodeGraph::addNode(int16_t row, int16_t col, uint16_t ledIndex) {
+bool NodeGraph::addNode(int16_t row, int16_t col, bool isBush) {
+  return addNode(row, col, nodeCount, isBush);
+}
+
+bool NodeGraph::addNode(int16_t row, int16_t col, uint16_t ledIndex, bool isBush) {
   if (nodeCount >= MAX_NODES) {
     return false;
   }
@@ -19,10 +23,11 @@ bool NodeGraph::addNode(int16_t row, int16_t col, uint16_t ledIndex) {
   Node& node = nodes[nodeCount];
   node.row = row;
   node.col = col;
-  node.ledIndex = ledIndex;
+  node.ledIndex = ledIndex * NUM_LED_PER_NODE;
   node.brightness = 0;
+  node.startLED = 0;
+  node.isBush = isBush;
   node.neighbourCount = 0;
-  node.ledIndex = nodeCount * NUM_LED_PER_NODE;
 
   uint16_t newIndex = nodeCount;
   nodeCount++;

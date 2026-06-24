@@ -9,6 +9,7 @@
 struct Coord {
   int16_t row;
   int16_t col;
+  bool isBush;
 };
 
 struct Node {
@@ -17,6 +18,7 @@ struct Node {
   uint16_t ledIndex;
   uint8_t brightness;
   uint8_t startLED;
+  bool isBush;
 
   uint16_t neighbours[MAX_NEIGHBOURS];
   uint8_t neighbourCount;
@@ -27,7 +29,8 @@ public:
   NodeGraph();
 
   bool addNode(int16_t row, int16_t col);
-  bool addNode(int16_t row, int16_t col, uint16_t ledIndex);
+  bool addNode(int16_t row, int16_t col, bool isBush);
+  bool addNode(int16_t row, int16_t col, uint16_t ledIndex, bool isBush = false);
   bool removeNode(int16_t row, int16_t col);
 
   int findIndex(int16_t row, int16_t col) const;
